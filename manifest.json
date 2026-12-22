@@ -1,0 +1,26 @@
+{
+  "name": "Calculadora de Taxas Imperador",
+  "short_name": "Calc Imperador",
+  "description": "Calculadora de taxas para vendas no débito e crédito.",
+  "id": "./",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#050505",
+  "theme_color": "#00ffcc",
+  "icons": [
+    {
+      "src": "assets/mercado_pago_calculadora_icon.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "assets/mercado_pago_calculadora_icon.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

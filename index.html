@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#00ffcc">
+  <meta name="description" content="Calculadora de taxas para vendas no débito e crédito.">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <title>Calculadora de Taxas</title>
+  <link rel="icon" href="assets/mercado_pago_calculadora_icon.png" type="image/png">
+  <link rel="apple-touch-icon" href="assets/mercado_pago_calculadora_icon.png">
+  <link rel="manifest" href="manifest.json">
+  <link rel="stylesheet" href="styles.css"> <!-- Link para o arquivo CSS -->
+</head>
+<body>
+  <div class="container">
+    <div id="install-banner" class="install-banner" hidden>
+      <div class="install-banner__text">
+        <strong>Instalar aplicativo</strong>
+        <span>Use a calculadora offline direto da sua tela inicial.</span>
+      </div>
+      <div class="install-banner__actions">
+        <button id="btn-instalar" type="button" class="btn-install">Instalar</button>
+        <button id="btn-fechar-install" type="button" class="btn-install btn-install--secondary">Agora não</button>
+      </div>
+    </div>
+    <h1>Calculadora de Taxas</h1>
+    <div id="relogio" class="relogio">--:--:--</div>
+    <form id="calculadora-form">
+      <label for="valor">Valor da Venda (R$):</label>
+      <input type="number" id="valor" step="0.01" placeholder="Ex: 100,00" required>
+
+      <label for="pagamento">Forma de Pagamento:</label>
+      <select id="pagamento">
+        <option value="0.97">Débito</option>
+        <option value="0.95">Crédito 1x</option>
+        <option value="0.94">Crédito 2x</option>
+        <option value="0.935">Crédito 3x</option>
+        <option value="0.93">Crédito 4x</option>
+        <option value="0.92">Crédito 5x</option>
+        <option value="0.915">Crédito 6x</option>
+        <option value="0.91">Crédito 7x</option>
+        <option value="0.90">Crédito 8x</option>
+        <option value="0.895">Crédito 9x</option>
+        <option value="0.885">Crédito 10x</option>
+        <option value="0.875">Crédito 11x</option>
+        <option value="0.865">Crédito 12x</option>
+        <option value="0.825">Crédito 13x</option>
+        <option value="0.821">Crédito 14x</option>
+        <option value="0.815">Crédito 15x</option>
+        <option value="0.805">Crédito 16x</option>
+        <option value="0.797">Crédito 17x</option>
+        <option value="0.794">Crédito 18x</option>
+      </select>
+
+      <button type="submit">Calcular</button>
+    </form>
+
+    <div id="resultado"></div>
+    
+    <footer class="rodape">
+      <p>Desenvolvido por <a href="https://github.com/Arabuena" target="_blank">Arabuena</a></p>
+    </footer>
+  </div>
+
+  <script src="script.js"></script> <!-- Link para o arquivo JavaScript -->
+  <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./service-worker.js').catch(() => {});
+      });
+    }
+  </script>
+</body>
+</html>
