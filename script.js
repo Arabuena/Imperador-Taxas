@@ -12,35 +12,80 @@ function formatarMoeda(valor) {
   return valor.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
 }
 
+const modoCalculo = document.getElementById('modo-calculo');
+const campoValorVenda = document.getElementById('campo-valor-venda');
+const campoValorDesejado = document.getElementById('campo-valor-desejado');
+const inputValor = document.getElementById('valor');
+const inputValorDesejado = document.getElementById('valor-desejado');
+const selectPagamento = document.getElementById('pagamento');
+const resultado = document.getElementById('resultado');
+
+function atualizarModoCalculo() {
+  const modo = modoCalculo.value;
+  const calcularPorRecebimento = modo === 'receber';
+
+  campoValorVenda.hidden = calcularPorRecebimento;
+  campoValorDesejado.hidden = !calcularPorRecebimento;
+  inputValor.required = !calcularPorRecebimento;
+  inputValorDesejado.required = calcularPorRecebimento;
+  calcular();
+}
+
 function calcular() {
-  const valor = Number(document.getElementById('valor').value);
-  const select = document.getElementById('pagamento');
-  const coeficiente = Number(select.value);
-  const opcaoSelecionada = select.options[select.selectedIndex].text;
-  const resultado = document.getElementById('resultado');
+  const coeficiente = Number(selectPagamento.value);
+  const opcaoSelecionada = selectPagamento.options[selectPagamento.selectedIndex].text;
+  const match = opcaoSelecionada.match(/(\d+)x/i);
+  const quantidadeParcelas = match ? Number(match[1]) : 1;
+  const modo = modoCalculo.value;
 
-  if (valor > 0 && Number.isFinite(valor) && coeficiente > 0) {
-    const liquido = valor * coeficiente;
-    const taxa = valor - liquido;
+  let valorVenda = 0;
+  let liquido = 0;
+  let taxa = 0;
+  let valorParcela = 0;
 
-    const match = opcaoSelecionada.match(/(\d+)x/i);
-    const quantidadeParcelas = match ? Number(match[1]) : 1;
-    const valorParcela = valor / quantidadeParcelas;
-    const mostrarParcela = quantidadeParcelas > 1;
+  if (modo === 'receber') {
+    const desejado = Number(inputValorDesejado.value);
+    if (!(desejado > 0) || !Number.isFinite(desejado) || !(coeficiente > 0)) {
+      resultado.innerHTML = '<h2>Resultado</h2><p>Informe quanto deseja receber para visualizar o cálculo.</p>';
+      return;
+    }
 
-    resultado.innerHTML = `
-      <h2>Resultado</h2>
-      <p><strong>Você recebe:</strong> ${formatarMoeda(liquido)}</p>
-      <p><strong>Taxa da máquina:</strong> ${formatarMoeda(taxa)}</p>
-      ${mostrarParcela ? `<p><strong>Valor da parcela (${quantidadeParcelas}x):</strong> ${formatarMoeda(valorParcela)}</p>` : ''}
-    `;
+    valorVenda = desejado / coeficiente;
+    valorVenda = Math.ceil(valorVenda * 100 - 0.000001) / 100;
+
+    // Ajusta centavos para garantir que o líquido nunca fique abaixo do desejado.
+    while (Math.round(valorVenda * coeficiente * 100) / 100 < desejado) {
+      valorVenda += 0.01;
+    }
+
+    liquido = Math.round(valorVenda * coeficiente * 100) / 100;
+    taxa = Math.round((valorVenda - liquido) * 100) / 100;
   } else {
-    resultado.innerHTML = `
-      <h2>Resultado</h2>
-      <p><strong>Você recebe:</strong> R$ 0,00</p>
-      <p><strong>Taxa da máquina:</strong> R$ 0,00</p>
-    `;
+    const valorInformado = Number(inputValor.value);
+    if (!(valorInformado > 0) || !Number.isFinite(valorInformado) || !(coeficiente > 0)) {
+      resultado.innerHTML = '<h2>Resultado</h2><p>Informe um valor de venda válido.</p>';
+      return;
+    }
+
+    valorVenda = valorInformado;
+    liquido = Math.round(valorVenda * coeficiente * 100) / 100;
+    taxa = Math.round((valorVenda - liquido) * 100) / 100;
   }
+
+
+  valorParcela = Math.round((valorVenda / quantidadeParcelas) * 100) / 100;
+  const diferencaParcelas = Math.round((valorVenda - valorParcela * quantidadeParcelas) * 100) / 100;
+  const textoModo = modo === 'receber' ? 'Valor líquido desejado' : 'Valor da venda';
+
+  resultado.innerHTML = `
+    <h2>Resultado</h2>
+    <p><strong>${textoModo}:</strong> ${formatarMoeda(modo === 'receber' ? Number(inputValorDesejado.value) : Number(inputValor.value))}</p>
+    <p><strong>Total a cobrar:</strong> ${formatarMoeda(valorVenda)}</p>
+    <p class="destaque-resultado"><strong>Você recebe:</strong> ${formatarMoeda(liquido)}</p>
+    <p><strong>Taxa da máquina:</strong> ${formatarMoeda(taxa)}</p>
+    <p><strong>Parcelamento:</strong> ${quantidadeParcelas}x de ${formatarMoeda(valorParcela)}${diferencaParcelas !== 0 ? ' (ajuste de centavos na última parcela)' : ''}</p>
+    ${modo === 'receber' && liquido >= Number(inputValorDesejado.value) ? '<p>Meta de recebimento atingida.</p>' : ''}
+  `;
 }
 
 document.getElementById('calculadora-form').addEventListener('submit', function (e) {
@@ -48,10 +93,12 @@ document.getElementById('calculadora-form').addEventListener('submit', function 
   calcular();
 });
 
-document.getElementById('valor').addEventListener('input', calcular);
-document.getElementById('pagamento').addEventListener('change', calcular);
+modoCalculo.addEventListener('change', atualizarModoCalculo);
+inputValor.addEventListener('input', calcular);
+inputValorDesejado.addEventListener('input', calcular);
+selectPagamento.addEventListener('change', calcular);
 
-calcular();
+atualizarModoCalculo();
 
 // PWA: sugerir instalação automaticamente (quando suportado) + fallback iOS
 let deferredInstallPrompt = null;

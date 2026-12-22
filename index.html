@@ -29,8 +29,21 @@
     <h1>Calculadora de Taxas</h1>
     <div id="relogio" class="relogio">--:--:--</div>
     <form id="calculadora-form">
-      <label for="valor">Valor da Venda (R$):</label>
-      <input type="number" id="valor" step="0.01" placeholder="Ex: 100,00" required>
+      <label for="modo-calculo">O que você deseja calcular?</label>
+      <select id="modo-calculo">
+        <option value="receber">Quero saber quanto vou receber</option>
+        <option value="venda">Quero calcular quanto cobrar na venda</option>
+      </select>
+
+      <div id="campo-valor-venda">
+        <label for="valor">Valor da Venda (R$):</label>
+        <input type="number" id="valor" step="0.01" min="0.01" placeholder="Ex: 100,00">
+      </div>
+
+      <div id="campo-valor-desejado" hidden>
+        <label for="valor-desejado">Quanto você quer receber (R$)?</label>
+        <input type="number" id="valor-desejado" step="0.01" min="0.01" placeholder="Ex: 500,00">
+      </div>
 
       <label for="pagamento">Forma de Pagamento:</label>
       <select id="pagamento">
@@ -54,6 +67,7 @@
         <option value="0.797">Crédito 17x</option>
         <option value="0.794">Crédito 18x</option>
       </select>
+
 
       <button type="submit">Calcular</button>
     </form>
